@@ -30,16 +30,15 @@ const UserSchema = new Schema<UserFields, UserModel, UserMethods>({
   },
 });
 
-UserSchema.pre('save', async function(next) {
+UserSchema.pre('save', async function() {
   if (!this.isModified('password')) {
-    return next();
+    return;
   }
 
   const salt = await bcrypt.genSalt(SALT_WORK_FACTOR);
   const hash = await bcrypt.hash(this.password, salt);
 
   this.password = hash;
-  next();
 });
 
 UserSchema.methods.checkPassword = function(password: string) {
